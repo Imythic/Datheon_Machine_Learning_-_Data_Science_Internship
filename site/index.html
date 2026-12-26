@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ML Internship Projects · Omar Fodkar</title>
+<meta name="description" content="Three machine learning projects from the Datheon Machine Learning & Data Science Internship: wine classification, housing price regression and sentiment analysis, with a live demo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f7f7f5;
+    --surface: #ffffff;
+    --text: #1a1a1a;
+    --muted: #5f6368;
+    --line: #e3e3df;
+    --accent: #2f6f4f;
+    --accent-soft: #e6f0ea;
+    --pos: #1f7a4d;
+    --pos-soft: #e3f3ea;
+    --neg: #b3261e;
+    --neg-soft: #fbe9e7;
+    --shadow: 0 1px 2px rgba(0,0,0,.04), 0 4px 16px rgba(0,0,0,.04);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #141513; --surface: #1d1f1c; --text: #ececea; --muted: #a3a6a0; --line: #2f322d;
+      --accent: #7fc49d; --accent-soft: #1f3328; --pos: #7fd1a3; --pos-soft: #1c3326;
+      --neg: #f2a097; --neg-soft: #3a2220; --shadow: none;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #141513; --surface: #1d1f1c; --text: #ececea; --muted: #a3a6a0; --line: #2f322d;
+    --accent: #7fc49d; --accent-soft: #1f3328; --pos: #7fd1a3; --pos-soft: #1c3326;
+    --neg: #f2a097; --neg-soft: #3a2220; --shadow: none;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.6 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
+  a { color: var(--accent); }
+  header { padding: 64px 0 32px; }
+  .eyebrow { font: 500 13px/1 "JetBrains Mono", monospace; color: var(--accent); letter-spacing: .04em; text-transform: uppercase; }
+  h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.15; margin: 14px 0 14px; letter-spacing: -.02em; }
+  .lede { color: var(--muted); font-size: 18px; max-width: 680px; margin: 0; }
+  .links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 8px;
+    border: 1px solid var(--line); background: var(--surface); color: var(--text); text-decoration: none;
+    font-weight: 500; font-size: 15px;
+  }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+  section { padding: 24px 0; }
+  h2 { font-size: 22px; margin: 0 0 16px; letter-spacing: -.01em; }
+  .grid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  .card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
+    display: flex; flex-direction: column; box-shadow: var(--shadow);
+  }
+  .card img { width: 100%; height: 190px; object-fit: cover; object-position: top; background: #fff; border-bottom: 1px solid var(--line); }
+  .card-body { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+  .tag { font: 500 12px/1 "JetBrains Mono", monospace; color: var(--muted); }
+  .card h3 { margin: 0; font-size: 18px; line-height: 1.3; }
+  .card p { margin: 0; color: var(--muted); font-size: 15px; }
+  .metric { display: flex; align-items: baseline; gap: 8px; margin-top: 4px; }
+  .metric b { font-size: 28px; letter-spacing: -.02em; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .metric span { color: var(--muted); font-size: 14px; }
+  .card .actions { margin-top: auto; padding-top: 8px; display: flex; gap: 14px; font-size: 15px; font-weight: 500; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 6px 0; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 500; }
+  td + td, th + th { text-align: right; }
+  .demo { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 24px; box-shadow: var(--shadow); }
+  .demo p.hint { color: var(--muted); margin: 0 0 16px; font-size: 15px; }
+  textarea {
+    width: 100%; min-height: 96px; resize: vertical; padding: 12px 14px; border-radius: 8px;
+    border: 1px solid var(--line); background: var(--bg); color: var(--text); font: inherit;
+  }
+  textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
+  .chip {
+    border: 1px solid var(--line); background: var(--bg); color: var(--text); border-radius: 999px;
+    padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer;
+  }
+  .chip:hover { border-color: var(--accent); }
+  .result { margin-top: 20px; display: grid; gap: 16px; grid-template-columns: minmax(200px, 260px) 1fr; align-items: start; }
+  .verdict { border-radius: 10px; padding: 16px 18px; }
+  .verdict.positive { background: var(--pos-soft); color: var(--pos); }
+  .verdict.negative { background: var(--neg-soft); color: var(--neg); }
+  .verdict.empty { background: var(--bg); color: var(--muted); }
+  .verdict .label { font-size: 24px; font-weight: 700; text-transform: capitalize; }
+  .verdict .conf { font-size: 14px; }
+  .bar { height: 8px; border-radius: 4px; background: var(--neg-soft); overflow: hidden; margin-top: 10px; border: 1px solid var(--line); }
+  .bar > div { height: 100%; background: var(--pos); transition: width .2s; }
+  .words h4 { margin: 0 0 8px; font-size: 14px; color: var(--muted); font-weight: 500; }
+  .word { display: inline-block; margin: 0 6px 6px 0; padding: 3px 9px; border-radius: 6px; font: 13px "JetBrains Mono", monospace; }
+  .word.p { background: var(--pos-soft); color: var(--pos); }
+  .word.n { background: var(--neg-soft); color: var(--neg); }
+  .note { font-size: 13px; color: var(--muted); margin-top: 16px; }
+  footer { padding: 40px 0 56px; color: var(--muted); font-size: 14px; }
+  @media (max-width: 640px) {
+    header { padding-top: 40px; }
+    .result { grid-template-columns: 1fr; }
+    .demo { padding: 18px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Datheon · Machine Learning &amp; Data Science Internship</div>
+    <h1>Three machine learning projects, end to end</h1>
+    <p class="lede">Classification, regression and NLP in Python with scikit-learn: from cleaning the data to
+      comparing models and explaining why they behave the way they do. By Omar Fodkar.</p>
+    <div class="links">
+      <a class="btn primary" href="#demo">Try the live sentiment demo</a>
+      <a class="btn" href="https://github.com/Imythic/Datheon_Machine_Learning_-_Data_Science_Internship">Source on GitHub</a>
+    </div>
+  </header>
+
+  <section>
+    <h2>Projects</h2>
+    <div class="grid">
+      <article class="card">
+        <img src="img/task1.png" alt="Confusion matrix heatmaps for Logistic Regression and Decision Tree on the Wine test set">
+        <div class="card-body">
+          <div class="tag">Task 1 · Classification</div>
+          <h3>Multi-class wine classification</h3>
+          <p>178 wines, 13 chemical features, 3 cultivars. Scaled features, 80/20 split, Logistic Regression vs Decision Tree.</p>
+          <div class="metric"><b>97.2%</b><span>test accuracy (Logistic Regression)</span></div>
+          <table>
+            <tr><th>Model</th><th>Accuracy</th><th>F1</th></tr>
+            <tr><td>Logistic Regression</td><td>0.972</td><td>0.971</td></tr>
+            <tr><td>Decision Tree</td><td>0.944</td><td>0.946</td></tr>
+          </table>
+          <div class="actions"><a href="task1.html">Open notebook</a><a href="https://github.com/Imythic/Datheon_Machine_Learning_-_Data_Science_Internship/tree/main/Task1_Wine_Classification">Code</a></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <img src="img/task2.png" alt="Predicted versus actual house values for OLS, Ridge and Lasso">
+        <div class="card-body">
+          <div class="tag">Task 2 · Regression</div>
+          <h3>California housing price prediction</h3>
+          <p>20,640 districts. Imputation, interaction features, VIF for multicollinearity, OLS vs Ridge vs Lasso tuned with GridSearchCV.</p>
+          <div class="metric"><b>R² 0.61</b><span>MAE ≈ $51.6k</span></div>
+          <table>
+            <tr><th>Model</th><th>RMSE</th><th>R²</th></tr>
+            <tr><td>OLS</td><td>71,649</td><td>0.6082</td></tr>
+            <tr><td>Ridge (α 1.44)</td><td>71,661</td><td>0.6081</td></tr>
+            <tr><td>Lasso (α 12.7)</td><td>71,671</td><td>0.6080</td></tr>
+          </table>
+          <div class="actions"><a href="task2.html">Open notebook</a><a href="https://github.com/Imythic/Datheon_Machine_Learning_-_Data_Science_Internship/tree/main/Task2_Housing_Price_Regression">Code</a></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <img src="img/task4.png" alt="Top 15 positive and negative words learned by the Logistic Regression model">
+        <div class="card-body">
+          <div class="tag">Task 4 · NLP</div>
+          <h3>Sentiment analysis with TF-IDF</h3>
+          <p>2,000 movie reviews. HTML and stopword removal, lemmatisation, TF-IDF (5,000 features), Naive Bayes vs Logistic Regression.</p>
+          <div class="metric"><b>82.5%</b><span>test accuracy (Logistic Regression)</span></div>
+          <table>
+            <tr><th>Model</th><th>Test acc.</th><th>CV acc.</th></tr>
+            <tr><td>Multinomial NB</td><td>0.818</td><td>0.828</td></tr>
+            <tr><td>Logistic Regression</td><td>0.825</td><td>0.843</td></tr>
+          </table>
+          <div class="actions"><a href="task4.html">Open notebook</a><a href="#demo">Live demo</a></div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="demo">
+    <h2>Live demo: is this review positive or negative?</h2>
+    <div class="demo">
+      <p class="hint">Type a movie review. The trained Task 4 Logistic Regression model runs right in your browser,
+        using the same cleaning, lemmatisation and TF-IDF steps as the notebook.</p>
+      <label for="review" class="tag" style="display:block;margin-bottom:8px">Your review</label>
+      <textarea id="review" placeholder="e.g. The acting was brilliant but the plot dragged on forever."></textarea>
+      <div class="chips" id="chips"></div>
+      <div class="result">
+        <div class="verdict empty" id="verdict">
+          <div class="label" id="label">Waiting…</div>
+          <div class="conf" id="conf">Loading the model</div>
+          <div class="bar" aria-hidden="true"><div id="bar" style="width:50%"></div></div>
+        </div>
+        <div class="words">
+          <h4>Words that influenced the prediction</h4>
+          <div id="words"><span class="note">None yet.</span></div>
+        </div>
+      </div>
+      <p class="note">Trained on 1,600 IMDb movie reviews of about 750 words each, so short sentences get less confident
+        predictions. It counts words one at a time, so phrases like “not bad” can fool it. This is discussed in the notebook.</p>
+    </div>
+  </section>
+
+  <footer>
+    Built with Python, scikit-learn, Pandas, Seaborn and NLTK.
+    · <a href="https://github.com/Imythic/Datheon_Machine_Learning_-_Data_Science_Internship">GitHub repository</a>
+  </footer>
+</div>
+
+<script src="sentiment.js"></script>
+<script>
+  const examples = [
+    "An absolutely wonderful film, the acting was brilliant and the story moved me.",
+    "This was the worst movie I have ever seen, boring and badly written.",
+    "The plot was predictable but the performances were great.",
+    "Not bad at all, actually quite enjoyable.",
+  ];
+  const $ = (id) => document.getElementById(id);
+  const box = $("review");
+  let model = null;
+
+  examples.forEach((text) => {
+    const b = document.createElement("button");
+    b.className = "chip"; b.type = "button"; b.textContent = text.length > 46 ? text.slice(0, 44) + "…" : text;
+    b.title = text;
+    b.onclick = () => { box.value = text; run(); };
+    $("chips").appendChild(b);
+  });
+
+  function run() {
+    if (!model) return;
+    const text = box.value.trim();
+    const v = $("verdict");
+    if (!text) {
+      v.className = "verdict empty"; $("label").textContent = "Waiting…";
+      $("conf").textContent = "Type a review above"; $("bar").style.width = "50%";
+      $("words").innerHTML = '<span class="note">None yet.</span>';
+      return;
+    }
+    const r = model.predict(text);
+    if (!r.known) {
+      v.className = "verdict empty"; $("label").textContent = "Not sure";
+      $("conf").textContent = "None of these words are in the model's vocabulary";
+      $("bar").style.width = "50%"; $("words").innerHTML = '<span class="note">No known words.</span>';
+      return;
+    }
+    v.className = "verdict " + r.label;
+    $("label").textContent = r.label;
+    $("conf").textContent = `${Math.round(r.confidence * 100)}% confident · ${Math.round(r.positive * 100)}% positive`;
+    $("bar").style.width = (r.positive * 100).toFixed(1) + "%";
+    const w = $("words"); w.innerHTML = "";
+    r.contributions.slice(0, 12).forEach(({ word, effect }) => {
+      const s = document.createElement("span");
+      s.className = "word " + (effect >= 0 ? "p" : "n");
+      s.textContent = `${word} ${effect >= 0 ? "+" : "−"}${Math.abs(effect).toFixed(2)}`;
+      w.appendChild(s);
+    });
+  }
+
+  let timer;
+  box.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(run, 120); });
+
+  fetch("model.json")
+    .then((r) => r.json())
+    .then((m) => { model = createSentimentModel(m); $("conf").textContent = "Type a review above"; run(); })
+    .catch(() => { $("label").textContent = "Error"; $("conf").textContent = "Could not load the model"; });
+</script>
+</body>
+</html>

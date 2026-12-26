@@ -33,6 +33,10 @@ This repo holds three completed tasks (1, 2 and 4) of the four in the internship
 | Multinomial Naive Bayes | 0.818 | 0.828 |
 | Logistic Regression | 0.825 | 0.843 |
 
+## Website and live demo
+
+[site/](site/) is a static website deployed on Vercel. It has a page for each project, the three notebooks exported as HTML, and a **live sentiment demo**. In the demo, the trained Task 4 model runs in the browser, with the same cleaning, lemmatisation and TF-IDF steps as the notebook. [export_model.py](Task4_Sentiment_Classification_NLP/export_model.py) exports the model to `site/model.json`. The JavaScript version gives exactly the same probabilities as scikit-learn, checked to 4 decimal places.
+
 ## Run any task
 
 ```bash
