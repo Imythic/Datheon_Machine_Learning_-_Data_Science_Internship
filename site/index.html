@@ -261,7 +261,13 @@
 
   fetch("model.json")
     .then((r) => r.json())
-    .then((m) => { model = createSentimentModel(m); $("conf").textContent = "Type a review above"; run(); })
+    .then((m) => {
+      model = createSentimentModel(m);
+      $("conf").textContent = "Type a review above";
+      const q = new URLSearchParams(location.search).get("q");   // shareable link: ?q=your review
+      if (q) box.value = q;
+      run();
+    })
     .catch(() => { $("label").textContent = "Error"; $("conf").textContent = "Could not load the model"; });
 </script>
 </body>
